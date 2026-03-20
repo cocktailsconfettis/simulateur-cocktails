@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulateur Ateliers Mixologie — Cocktails & Confettis</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--green-dark:#1a3d2b;--green-mid:#2d6a4f;--green-light:#52b788;--green-pale:#d8f3dc;--cream:#faf7f2;--cream-dark:#f0ebe0;--gold:#c9a84c;--text:#1a1a1a;--text-muted:#6b7280;--border:rgba(26,61,43,0.12)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);min-height:100vh}
+.hero{background:var(--green-dark);padding:3rem 2rem 2.5rem;text-align:center}
+.hero-eyebrow{font-size:11px;font-weight:500;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
+.hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,5vw,3.2rem);font-weight:600;color:#fff;line-height:1.1;margin-bottom:12px}
+.hero h1 em{font-style:italic;color:var(--gold)}
+.hero-sub{font-size:14px;color:rgba(255,255,255,0.6);font-weight:300}
+.container{max-width:820px;margin:0 auto;padding:2.5rem 1.5rem}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:2rem;box-shadow:0 2px 12px rgba(26,61,43,0.06)}
+.tab{padding:18px 12px;text-align:center;cursor:pointer;border-right:1px solid var(--border);transition:all 0.2s}
+.tab:last-child{border-right:none}
+.tab-name{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:2px;transition:color 0.2s}
+.tab-price{font-size:12px;color:var(--text-muted);font-weight:300;transition:color 0.2s}
+.tab.active{background:var(--green-dark)}
+.tab.active .tab-name{color:#fff}
+.tab.active .tab-price{color:var(--gold)}
+.tab:not(.active):hover{background:var(--cream)}
+.tab:not(.active):hover .tab-name{color:var(--green-dark)}
+.formule-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:2rem;margin-bottom:1.5rem;box-shadow:0 2px 16px rgba(26,61,43,0.06)}
+.formule-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:12px}
+.formule-title{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:var(--green-dark);display:block}
+.formule-duration{font-size:12px;color:var(--text-muted);margin-top:4px;font-weight:300}
+.formule-prix-wrap{text-align:right}
+.formule-prix{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:600;color:var(--green-dark);line-height:1}
+.formule-prix span{font-size:14px;font-weight:300;color:var(--text-muted);font-family:'DM Sans',sans-serif}
+.formule-prix-remise{font-size:20px;color:var(--green-light);font-weight:600;font-family:'Cormorant Garamond',serif}
+.formule-prix-barre{font-size:13px;color:var(--text-muted);text-decoration:line-through;display:block}
+.includes{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+@media(max-width:500px){.includes{grid-template-columns:1fr}}
+.include-item{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--text);line-height:1.5}
+.include-check{width:16px;height:16px;min-width:16px;background:var(--green-pale);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.include-check::after{content:'';width:5px;height:8px;border:1.5px solid var(--green-mid);border-top:none;border-left:none;transform:rotate(45deg) translateY(-1px);display:block}
+.slider-section{background:#fff;border:1px solid var(--border);border-radius:16px;padding:1.75rem 2rem;margin-bottom:1.5rem;box-shadow:0 2px 16px rgba(26,61,43,0.06)}
+.slider-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1rem}
+.slider-label{font-size:11px;font-weight:500;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em}
+.slider-value{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;color:var(--green-dark)}
+input[type=range]{-webkit-appearance:none;width:100%;height:3px;background:var(--cream-dark);border-radius:2px;outline:none;margin-bottom:1.25rem}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--green-dark);cursor:pointer;border:3px solid #fff;box-shadow:0 0 0 1px var(--green-dark)}
+.tranches{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tranche{border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;background:var(--cream);transition:all 0.2s}
+.tranche.active{background:var(--green-dark);border-color:var(--green-dark)}
+.tranche-range{font-size:11px;color:var(--text-muted);margin-bottom:3px;display:block}
+.tranche.active .tranche-range{color:rgba(255,255,255,0.6)}
+.tranche-label{font-size:14px;font-weight:500;color:var(--text)}
+.tranche.active .tranche-label{color:#fff}
+.options-section{background:#fff;border:1px solid var(--border);border-radius:16px;padding:1.75rem 2rem;margin-bottom:1.5rem;box-shadow:0 2px 16px rgba(26,61,43,0.06)}
+.section-title{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);margin-bottom:1rem}
+.opt-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)}
+.opt-row:last-child{border-bottom:none}
+.opt-left{flex:1;padding-right:12px}
+.opt-name{font-size:14px;font-weight:400}
+.opt-note{font-size:12px;color:var(--text-muted);margin-top:2px;font-weight:300}
+.opt-right{display:flex;align-items:center;gap:10px}
+.opt-prix{font-size:13px;font-weight:500;color:var(--green-mid)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--green-dark);cursor:pointer}
+.total-block{background:var(--green-dark);border-radius:16px;padding:1.75rem 2rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.total-label{font-size:12px;color:rgba(255,255,255,0.6);font-weight:300;margin-bottom:4px}
+.total-detail{font-size:13px;color:rgba(255,255,255,0.5);font-weight:300}
+.total-val{font-family:'Cormorant Garamond',serif;font-size:48px;font-weight:600;color:#fff;line-height:1}
+.total-remise{font-size:13px;color:var(--gold);margin-top:4px;font-weight:300}
+.devis-cta{display:block;width:100%;padding:16px;background:var(--green-dark);color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;letter-spacing:0.05em;border:none;border-radius:12px;cursor:pointer;text-align:center;text-decoration:none;transition:background 0.2s;margin-top:1rem}
+.devis-cta:hover{background:var(--green-mid)}
+.devis-block{background:#fff;border:1px solid var(--border);border-radius:16px;padding:2rem;box-shadow:0 2px 16px rgba(26,61,43,0.06)}
+.devis-tag{display:inline-block;background:var(--green-pale);color:var(--green-mid);font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;padding:5px 14px;border-radius:20px;margin-bottom:1.25rem}
+.devis-title{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;color:var(--green-dark);margin-bottom:0.5rem}
+.devis-subtitle{font-size:13px;color:var(--text-muted);font-weight:300;margin-bottom:1.5rem;line-height:1.6}
+.devis-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin-bottom:1.5rem}
+@media(max-width:500px){.devis-grid{grid-template-columns:1fr}}
+.devis-custom{background:var(--cream);border-radius:12px;padding:1.25rem;font-size:13px;color:var(--text-muted);line-height:1.7;border-left:3px solid var(--gold);margin-bottom:1.5rem}
+.footer-note{text-align:center;font-size:12px;color:var(--text-muted);margin-top:2rem;font-weight:300;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="hero-eyebrow">Cocktails &amp; Confettis</div>
+  <h1>Votre <em>atelier mixologie</em><br>sur mesure</h1>
+  <div class="hero-sub">Simulez votre formule et obtenez une estimation instantanée</div>
+</div>
+<div class="container">
+  <div class="tabs">
+    <div class="tab active" onclick="setFormule('decouverte')">
+      <span class="tab-name">Découverte</span>
+      <span class="tab-price">à partir de 39€/pers.</span>
+    </div>
+    <div class="tab" onclick="setFormule('signature')">
+      <span class="tab-name">Signature</span>
+      <span class="tab-price">à partir de 45€/pers.</span>
+    </div>
+    <div class="tab" onclick="setFormule('prestige')">
+      <span class="tab-name">Prestige</span>
+      <span class="tab-price">Sur devis</span>
+    </div>
+  </div>
+  <div id="zone-sim">
+    <div class="formule-card">
+      <div class="formule-header">
+        <div>
+          <span class="formule-title" id="f-name">Découverte</span>
+          <div class="formule-duration" id="f-duration">1h (variable selon effectif)</div>
+        </div>
+        <div class="formule-prix-wrap">
+          <div id="f-prix-zone"><span class="formule-prix">39€ <span>/ pers.</span></span></div>
+        </div>
+      </div>
+      <div class="includes" id="f-includes"></div>
+    </div>
+    <div class="slider-section">
+      <div class="slider-top">
+        <span class="slider-label">Nombre de participants</span>
+        <span class="slider-value" id="nb-out">15 participants</span>
+      </div>
+      <input type="range" id="nb" min="6" max="30" value="15" step="1" oninput="update()">
+      <div class="tranches" id="tranches"></div>
+    </div>
+    <div class="options-section">
+      <div class="section-title">Options disponibles</div>
+      <div id="options-list"></div>
+    </div>
+    <div class="total-block">
+      <div>
+        <div class="total-label">Estimation totale</div>
+        <div class="total-detail" id="total-detail">15 participants · Découverte</div>
+      </div>
+      <div style="text-align:right">
+        <div class="total-val" id="total-val">585€</div>
+        <div class="total-remise" id="total-remise" style="display:none"></div>
+      </div>
+    </div>
+    <a id="cta-devis" href="#" class="devis-cta">Demander un devis →</a>
+  </div>
+  <div id="zone-devis" style="display:none">
+    <div class="devis-block">
+      <div class="devis-tag">Expérience sur mesure</div>
+      <div class="devis-title">Formule Prestige</div>
+      <div class="devis-subtitle">Pour les événements qui méritent l'exceptionnel. Chaque détail est pensé pour créer une expérience mémorable.</div>
+      <div class="devis-grid">
+        <div class="include-item"><div class="include-check"></div>Champagne de bienvenue</div>
+        <div class="include-item"><div class="include-check"></div>3 cocktails par participant</div>
+        <div class="include-item"><div class="include-check"></div>Défi en équipe</div>
+        <div class="include-item"><div class="include-check"></div>Pièces salées à déguster</div>
+        <div class="include-item"><div class="include-check"></div>Cadeau pour chaque participant</div>
+        <div class="include-item"><div class="include-check"></div>Livret de recettes enrichi</div>
+      </div>
+      <div class="devis-custom">
+        <strong style="color:var(--green-dark)">Programme 100% personnalisable</strong><br>
+        Cocktails à thème (film, dessin animé, univers...), décoration sur mesure, ambiance personnalisée. Nos partenaires créatifs vous accompagnent pour une expérience unique, de A à Z.
+      </div>
+      <a href="mailto:contact@cocktails-confettis.fr?subject=Demande%20de%20devis%20Prestige" class="devis-cta">Demander un devis Prestige →</a>
+    </div>
+  </div>
+  <div class="footer-note">
+    Tarifs indicatifs · TVA non applicable (art. 293 B du CGI) · Déplacement offert dans un rayon de 100 km autour de Hanvec (29)<br>
+    Au-delà : 0,45 € / km supplémentaire · contact@cocktails-confettis.fr
+  </div>
+</div>
+<script>
+var DATA = {
+  decouverte: {
+    name: 'Decouverte',
+    label: 'Découverte',
+    duration: '1h (variable selon effectif)',
+    prix: 39,
+    tranches: [{min:6,max:15,remise:0},{min:16,max:25,remise:5},{min:26,max:30,remise:10}],
+    includes: ['Atelier guidé pas à pas','2 cocktails par participant','Version avec et sans alcool','Matériel et ingrédients fournis','Dégustation finale','Livret de recettes'],
+    options: [
+      {id:'tablier', name:'Tablier floqué au prénom', note:'+18€/pers — pour un souvenir encore plus marquant', prix:18},
+      {id:'kit', name:'Kit à shaker', note:'+20€/pers — pour ne rien oublier à la maison', prix:20},
+      {id:'pochon', name:'Pochon floqué entreprise', note:'+4€/pers — pour se souvenir de ce moment', prix:4}
+    ]
+  },
+  signature: {
+    name: 'Signature',
+    label: 'Signature',
+    duration: '1h30 (selon le groupe)',
+    prix: 45,
+    tranches: [{min:6,max:13,remise:0},{min:14,max:20,remise:5},{min:21,max:30,remise:10}],
+    includes: ['Boisson de bienvenue','Histoire et univers du cocktail','2 cocktails réalisés seul','1 challenge équipe','Diplôme du meilleur cocktail','Livret de recettes enrichi'],
+    options: [
+      {id:'tablier', name:'Tablier floqué au prénom', note:'+18€/pers — pour un souvenir encore plus marquant', prix:18},
+      {id:'kit', name:'Kit à shaker', note:'+20€/pers — pour ne rien oublier à la maison', prix:20},
+      {id:'pochon', name:'Pochon floqué entreprise', note:'+4€/pers — pour se souvenir de ce moment', prix:4}
+    ]
+  }
+};
+
+var current = 'decouverte';
+
+function setFormule(f) {
+  current = f;
+  var tabs = document.querySelectorAll('.tab');
+  var keys = ['decouverte','signature','prestige'];
+  for (var i = 0; i < tabs.length; i++) {
+    if (keys[i] === f) tabs[i].classList.add('active');
+    else tabs[i].classList.remove('active');
+  }
+  document.getElementById('zone-sim').style.display = f === 'prestige' ? 'none' : 'block';
+  document.getElementById('zone-devis').style.display = f === 'prestige' ? 'block' : 'none';
+  if (f !== 'prestige') { renderAll(); }
+}
+
+function renderAll() {
+  var d = DATA[current];
+  document.getElementById('f-name').textContent = d.label;
+  document.getElementById('f-duration').textContent = d.duration;
+  var inc = '';
+  for (var i = 0; i < d.includes.length; i++) {
+    inc += '<div class="include-item"><div class="include-check"></div>' + d.includes[i] + '</div>';
+  }
+  document.getElementById('f-includes').innerHTML = inc;
+  var opts = '';
+  for (var i = 0; i < d.options.length; i++) {
+    var o = d.options[i];
+    opts += '<div class="opt-row"><div class="opt-left"><div class="opt-name">' + o.name + '</div><div class="opt-note">' + o.note + '</div></div><div class="opt-right"><span class="opt-prix">+' + o.prix + '</span><input type="checkbox" id="opt-' + o.id + '" onchange="update()"></div></div>';
+  }
+  document.getElementById('options-list').innerHTML = opts;
+  update();
+}
+
+function getRemise(nb) {
+  var d = DATA[current];
+  for (var i = 0; i < d.tranches.length; i++) {
+    if (nb >= d.tranches[i].min && nb <= d.tranches[i].max) return d.tranches[i].remise;
+  }
+  return d.tranches[d.tranches.length-1].remise;
+}
+
+function update() {
+  var d = DATA[current];
+  var nb = parseInt(document.getElementById('nb').value);
+  document.getElementById('nb-out').textContent = nb + (nb > 1 ? ' participants' : ' participant');
+  var remise = getRemise(nb);
+  var tHtml = '';
+  for (var i = 0; i < d.tranches.length; i++) {
+    var t = d.tranches[i];
+    var act = (nb >= t.min && nb <= t.max) ? ' active' : '';
+    tHtml += '<div class="tranche' + act + '"><span class="tranche-range">' + t.min + '–' + t.max + ' pers.</span><div class="tranche-label">' + (t.remise === 0 ? 'Plein tarif' : '−'+t.remise+'%') + '</div></div>';
+  }
+  document.getElementById('tranches').innerHTML = tHtml;
+
+  var prixBase = d.prix;
+  var optsChoisis = [];
+  for (var i = 0; i < d.options.length; i++) {
+    var el = document.getElementById('opt-' + d.options[i].id);
+    if (el && el.checked) {
+      prixBase += d.options[i].prix;
+      optsChoisis.push(d.options[i]);
+    }
+  }
+
+  var prixFinal = Math.round(prixBase * (1 - remise/100) * 10) / 10;
+  var total = Math.round(prixFinal * nb);
+
+  var prixZone = document.getElementById('f-prix-zone');
+  if (remise > 0) {
+    prixZone.innerHTML = '<span class="formule-prix-remise">' + prixFinal + '€ <span style="font-size:14px;font-family:DM Sans;font-weight:300;color:var(--text-muted)">/ pers.</span></span><span class="formule-prix-barre">' + prixBase + '€ base</span>';
+  } else {
+    prixZone.innerHTML = '<span class="formule-prix">' + prixBase + '€ <span>/ pers.</span></span>';
+  }
+
+  document.getElementById('total-val').textContent = total.toLocaleString('fr-FR') + '€';
+  document.getElementById('total-detail').textContent = nb + ' participant' + (nb>1?'s':'') + ' · ' + d.label + (remise > 0 ? ' (−'+remise+'%)' : '');
+
+  var remiseEl = document.getElementById('total-remise');
+  if (remise > 0) {
+    remiseEl.textContent = 'Tarif dégressif −' + remise + '% appliqué';
+    remiseEl.style.display = 'block';
+  } else {
+    remiseEl.style.display = 'none';
+  }
+
+  var optsTexte = optsChoisis.length > 0
+    ? optsChoisis.map(function(o){ return '  - ' + o.name + ' (+' + o.prix + 'EUR/pers.)'; }).join('\n')
+    : 'Aucune option selectionnee.';
+
+  var subj = 'Demande de devis - Atelier ' + d.label + ' - ' + nb + ' participants';
+  var bodyText = 'Bonjour,\n\nJe souhaite recevoir un devis pour un atelier mixologie Cocktails & Confettis.\n\n--- Ma selection ---\nFormule : ' + d.label + '\nNombre de participants : ' + nb + '\n' + (remise > 0 ? 'Tarif degressif : -' + remise + '% applique\n' : '') + 'Prix estime / personne : ' + prixFinal + 'EUR\nOptions souhaitees :\n' + optsTexte + '\n\nEstimation totale : ' + total + 'EUR\n--------------------\n\nCordialement,';
+
+  var cta = document.getElementById('cta-devis');
+  if (cta) cta.href = 'mailto:contact@cocktails-confettis.fr?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(bodyText);
+}
+
+renderAll();
+</script>
+</body>
+</html>
